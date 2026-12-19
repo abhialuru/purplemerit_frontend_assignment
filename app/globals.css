@@ -27,3 +27,22 @@ body {
     display: none; /* Chrome, Safari and Opera */
   }
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cacaca transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5);
+  border-radius: 20px;
+}
