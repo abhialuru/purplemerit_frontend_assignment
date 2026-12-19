@@ -48,11 +48,16 @@ function LeftPanel() {
           <p>Analytics</p>
         </div>
       </div>
-      <div className="flex flex-col">
+      <div className="w-full flex flex-col">
         <p className="text-[#6C6C77] text-xs mb-1">MAIN</p>
-        <div className="flex gap-2 items-center pr-3 py-3">
-          <Handshake className="size-4" />
-          <p>Brands & Work</p>
+        <div className="w-full flex gap-2 justify-between items-center pr-3 py-3">
+          <div className="flex gap-2 items-center">
+            <Handshake className="size-4" />
+            <p>Brands & Work</p>
+          </div>
+          <p className="bg-[#E5484D] text-white text-xs size-4 flex justify-center items-center rounded-full">
+            3
+          </p>
         </div>
         <div className="flex gap-2 items-center pr-3 py-3">
           <Handshake className="size-4" />
