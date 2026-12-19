@@ -11,128 +11,38 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import TimeDropdown from "./TimeDropDown";
+import UnavailableDaysModal from "./UnavailableDaysModal";
+import { fromKey } from "@/lib/data-utils";
+import { formatTime, timeOptions, toMinutes } from "@/lib/time-utils";
+import type { BookedCall, UnavailableRange } from "@/lib/types";
 
-const timeOptions = Array.from({ length: 48 }, (_, i) => {
-  const hour = Math.floor(i / 2);
-  const minute = i % 2 === 0 ? "00" : "30";
+// TODO: replace with data from your API
+const getInitialBookedCalls = (): BookedCall[] => [
+  {
+    id: "call-1",
+    name: "Ananya Rao",
+    date: "2026-12-25",
+    time: "6:00 PM",
+    type: "Voice",
+  },
+  {
+    id: "call-2",
+    name: "Mamaearth",
+    date: "2026-12-26",
+    time: "2:00 PM",
+    type: "Video",
+  },
+];
 
-  return `${String(hour).padStart(2, "0")}:${minute}`;
-});
-
-const parseTime = (time: string) => {
-  const [timePart, period] = time.trim().split(/\s+/);
-  const [hours, minutes] = timePart.split(":").map(Number);
-
-  let hour = hours;
-
-  if (period) {
-    const normalizedPeriod = period.toUpperCase();
-
-    if (normalizedPeriod === "PM" && hour !== 12) {
-      hour += 12;
-    }
-
-    if (normalizedPeriod === "AM" && hour === 12) {
-      hour = 0;
-    }
-  }
-
-  return {
-    hour,
-    minute: minutes,
-  };
-};
-
-const formatTime = (time: string) => {
-  const { hour, minute } = parseTime(time);
-
-  const period = hour >= 12 ? "PM" : "AM";
-  const formattedHour = hour % 12 || 12;
-
-  return `${formattedHour}:${String(minute).padStart(2, "0")} ${period}`;
-};
-
-const toMinutes = (time: string) => {
-  const { hour, minute } = parseTime(time);
-
-  return hour * 60 + minute;
-};
-
-type TimeDropdownProps = {
-  value: string;
-  unavailable: string[];
-  isDisabled?: (time: string) => boolean;
-  onChange: (time: string) => void;
-};
-
-function TimeDropdown({
-  value,
-  unavailable,
-  isDisabled,
-  onChange,
-}: TimeDropdownProps) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="relative shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="h-[38px] min-w-[103px] px-3 border border-[#D8D5CF] rounded-lg flex items-center justify-between gap-2 text-xs font-medium text-[#18171D] bg-white"
-      >
-        {formatTime(value)}
-        <ChevronDown size={13} className="text-[#8A8A96]" />
-      </button>
-
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-
-          <div className="absolute top-[43px] left-0 z-50 w-[218px] bg-white border border-[#E2E0E6] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.14)] p-2 max-h-[270px] overflow-y-auto">
-            {timeOptions.map((time) => {
-              const inUse = unavailable.includes(time);
-              const disabled = inUse || !!isDisabled?.(time);
-              const selected = value === time;
-
-              return (
-                <button
-                  type="button"
-                  key={time}
-                  disabled={disabled}
-                  onClick={() => {
-                    onChange(time);
-                    setOpen(false);
-                  }}
-                  className={`w-full h-[38px] px-2.5 rounded-lg flex items-center justify-between text-sm text-left ${
-                    disabled
-                      ? "text-[#C4C3CA] cursor-not-allowed"
-                      : selected
-                        ? "bg-[#F3F2F0] text-[#18171D] font-semibold"
-                        : "text-[#18171D] hover:bg-[#F5F6F9]"
-                  }`}
-                >
-                  {formatTime(time)}
-
-                  {inUse ? (
-                    <span className="text-[10px] text-[#C4C3CA]">In use</span>
-                  ) : selected ? (
-                    <Check size={14} />
-                  ) : null}
-                </button>
-              );
-            })}
-
-            <div className="border-t border-[#E2E0E6] mt-1 pt-2 px-1">
-              <p className="text-[11px] leading-[15px] text-[#8A8A96]">
-                Times already in your hours are greyed out.
-              </p>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+const getInitialUnavailableDays = (): UnavailableRange[] => [
+  {
+    id: "seed-1",
+    start: "2027-01-01",
+    end: "2027-01-03",
+    note: "Travelling",
+  },
+];
 
 function BookingsTab() {
   const [showAvailability, setShowAvailability] = useState(false);
@@ -140,6 +50,14 @@ function BookingsTab() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   const [showToast, setShowToast] = useState(false);
+
+  const [showUnavailableModal, setShowUnavailableModal] = useState(false);
+
+  const [unavailableDays, setUnavailableDays] = useState<UnavailableRange[]>(
+    getInitialUnavailableDays,
+  );
+
+  const [bookedCalls] = useState<BookedCall[]>(getInitialBookedCalls);
 
   const [weeklyHours, setWeeklyHours] = useState([
     {
@@ -281,7 +199,30 @@ function BookingsTab() {
     setHasUnsavedChanges(true);
   };
 
+  // Add a new unavailable range from the modal
+  const addUnavailableRange = (range: {
+    start: string;
+    end: string;
+    note: string;
+  }) => {
+    setUnavailableDays((prev) =>
+      [...prev, { id: `${Date.now()}`, ...range }].sort((a, b) =>
+        a.start.localeCompare(b.start),
+      ),
+    );
+
+    setShowUnavailableModal(false);
+    setHasUnsavedChanges(true);
+  };
+
+  // Remove an unavailable range
+  const removeUnavailableRange = (id: string) => {
+    setUnavailableDays((prev) => prev.filter((range) => range.id !== id));
+    setHasUnsavedChanges(true);
+  };
+
   const handleSaveAvailability = async () => {
+    setHasUnsavedChanges(false);
     setShowToast(true);
 
     setTimeout(() => {
@@ -508,22 +449,59 @@ function BookingsTab() {
                     it still takes brand calls.
                   </p>
                 </div>
-                <div className="p-1 px-3 rounded-lg bg-[#F3F2F0] flex items-center justify-between">
-                  <div className="flex flex-col justify-center items-center w-fit">
-                    <p className="text-[10px] text-[#8A8A96]">OCT</p>
-                    <p className="text-[#18171d] text-sm">15-18</p>
-                  </div>
-                  <div className="flex flex-col ">
-                    <p className="text-[12px] text-[#18171d] font-semibold">
-                      Travelling
-                    </p>
-                    <p className="text-[#8A8A96] text-[12px]">
-                      Unavailable all day
-                    </p>
-                  </div>
-                  <X className="size-4 text-[#8A8A96]" />
-                </div>
-                <button className="border border-[#E6E3DE] text-[13px] text-[#18171d] w-full flex justify-center items-center py-2 rounded-lg font-semibold">
+
+                {unavailableDays.length === 0 && (
+                  <p className="text-xs text-[#8A8A96]">
+                    No unavailable days yet.
+                  </p>
+                )}
+
+                {unavailableDays.map((range) => {
+                  const startDate = fromKey(range.start);
+                  const endDate = fromKey(range.end);
+
+                  return (
+                    <div
+                      key={range.id}
+                      className="p-1 px-3 rounded-lg bg-[#F3F2F0] flex items-center justify-between gap-3"
+                    >
+                      <div className="flex flex-col justify-center items-center w-fit shrink-0">
+                        <p className="text-[10px] text-[#8A8A96] uppercase">
+                          {startDate.toLocaleDateString("en-US", {
+                            month: "short",
+                          })}
+                        </p>
+                        <p className="text-[#18171d] text-sm">
+                          {range.start === range.end
+                            ? startDate.getDate()
+                            : `${startDate.getDate()}–${endDate.getDate()}`}
+                        </p>
+                      </div>
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <p className="text-[12px] text-[#18171d] font-semibold truncate">
+                          {range.note || "Unavailable"}
+                        </p>
+                        <p className="text-[#8A8A96] text-[12px]">
+                          Unavailable all day
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeUnavailableRange(range.id)}
+                        aria-label="Remove unavailable days"
+                        className="shrink-0"
+                      >
+                        <X className="size-4 text-[#8A8A96] hover:text-[#18171D]" />
+                      </button>
+                    </div>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => setShowUnavailableModal(true)}
+                  className="border border-[#E6E3DE] text-[13px] text-[#18171d] w-full flex justify-center items-center py-2 rounded-lg font-semibold cursor-pointer hover:bg-[#F5F6F9]"
+                >
                   Add unavailable days
                 </button>
               </div>
@@ -557,6 +535,15 @@ function BookingsTab() {
               </div>
             </div>
           </div>
+
+          {showUnavailableModal && (
+            <UnavailableDaysModal
+              existing={unavailableDays}
+              bookedCalls={bookedCalls}
+              onClose={() => setShowUnavailableModal(false)}
+              onAdd={addUnavailableRange}
+            />
+          )}
         </section>
       ) : (
         <section className="w-[80%] h-screen p-10 flex flex-col gap-5 overflow-scroll">
