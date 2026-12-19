@@ -16,6 +16,7 @@ import UnavailableDaysModal from "./UnavailableDaysModal";
 import { fromKey } from "@/lib/data-utils";
 import { formatTime, timeOptions, toMinutes } from "@/lib/time-utils";
 import type { BookedCall, UnavailableRange } from "@/lib/types";
+import CopyHoursPopover from "./CopyHoursPopover";
 
 // TODO: replace with data from your API
 const getInitialBookedCalls = (): BookedCall[] => [
@@ -199,6 +200,26 @@ function BookingsTab() {
     setHasUnsavedChanges(true);
   };
 
+  // Copy one day's hours onto other days
+  const copyHours = (fromIndex: number, targetIndexes: number[]) => {
+    const source = weeklyHours[fromIndex].slots;
+
+    setWeeklyHours((prev) =>
+      prev.map((day, index) =>
+        targetIndexes.includes(index)
+          ? { ...day, slots: source.map((slot) => ({ ...slot })) }
+          : day,
+      ),
+    );
+
+    // If a copied-to day was mid-edit, close the editor
+    if (editor && targetIndexes.includes(editor.dayIndex)) {
+      setEditor(null);
+    }
+
+    setHasUnsavedChanges(true);
+  };
+
   // Add a new unavailable range from the modal
   const addUnavailableRange = (range: {
     start: string;
@@ -291,6 +312,7 @@ function BookingsTab() {
                 {weeklyHours.map((day, dayIndex) => {
                   const isEditingThisDay = editor?.dayIndex === dayIndex;
                   const unavailable = getUnavailableTimes(dayIndex);
+                  const isOff = day.slots.length === 0;
 
                   return (
                     <div
@@ -301,19 +323,17 @@ function BookingsTab() {
                       <div className=" flex items-center gap-4 shrink-0">
                         <div
                           className={`p-1 rounded-md flex items-center justify-center ${
-                            day.day === "Sunday"
+                            isOff
                               ? "bg-white border border-[#D8D5CF] p-2"
                               : "bg-[#18171D]"
                           }`}
                         >
-                          {day.day !== "Sunday" && (
-                            <Check className="size-3 text-white" />
-                          )}
+                          {!isOff && <Check className="size-3 text-white" />}
                         </div>
 
                         <p
                           className={`font-semibold ${
-                            day.day === "Sunday"
+                            isOff
                               ? "text-[#8A8A96] text-[13px]"
                               : "text-[#18171D] text-sm"
                           }`}
@@ -409,7 +429,7 @@ function BookingsTab() {
                       </div>
 
                       {/* ACTION BUTTONS */}
-                      {day.day !== "Sunday" && !isEditingThisDay && (
+                      {!isEditingThisDay && (
                         <div className="flex items-center gap-3 shrink-0">
                           <button
                             onClick={() => openNewSlot(dayIndex)}
@@ -418,9 +438,22 @@ function BookingsTab() {
                             +
                           </button>
 
-                          <button className="px-3 rounded-lg text-xs font-medium text-[#8A8A96]">
-                            Copy
-                          </button>
+                          {isOff ? (
+                            // keeps the "+" aligned with the other rows
+                            <span className="px-3 text-xs font-medium invisible">
+                              Copy
+                            </span>
+                          ) : (
+                            <CopyHoursPopover
+                              sourceIndex={dayIndex}
+                              slots={day.slots}
+                              days={weeklyHours.map((d) => ({
+                                name: d.day,
+                                hasSlots: d.slots.length > 0,
+                              }))}
+                              onCopy={(targets) => copyHours(dayIndex, targets)}
+                            />
+                          )}
                         </div>
                       )}
                     </div>
