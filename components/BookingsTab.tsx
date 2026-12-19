@@ -139,6 +139,8 @@ function BookingsTab() {
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
+  const [showToast, setShowToast] = useState(false);
+
   const [weeklyHours, setWeeklyHours] = useState([
     {
       day: "Monday",
@@ -279,10 +281,26 @@ function BookingsTab() {
     setHasUnsavedChanges(true);
   };
 
+  const handleSaveAvailability = async () => {
+    setShowToast(true);
+
+    setTimeout(() => {
+      setShowToast(false);
+    }, 3000);
+  };
+
   return (
     <>
       {showAvailability ? (
-        <section className="w-[80%] h-screen p-10 flex flex-col gap-5 overflow-scroll">
+        <section className="w-[80%] h-screen p-10 flex flex-col gap-5 overflow-scroll relative">
+          {showToast && (
+            <div className="bg-[#2E9260] p-3 px-4 rounded-xl absolute top-6 right-6 flex gap-3 justify-center items-center toast-animation">
+              <Check className="size-4 stroke-1 text-white" />
+              <p className="text-[13px] text-white">
+                Availability saved · Your booked calls stay as they are
+              </p>
+            </div>
+          )}
           <button
             onClick={() => setShowAvailability(false)}
             className="flex gap-2 items-center cursor-pointer"
@@ -306,9 +324,7 @@ function BookingsTab() {
               <button
                 type="button"
                 disabled={!hasUnsavedChanges}
-                onClick={() => {
-                  setHasUnsavedChanges(false);
-                }}
+                onClick={handleSaveAvailability}
                 className={`text-sm font-semibold p-2 px-4 rounded-lg transition-colors ${
                   hasUnsavedChanges
                     ? "bg-[#18171D] text-white cursor-pointer"
