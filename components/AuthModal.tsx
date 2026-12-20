@@ -304,7 +304,7 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                             </clipPath>
                           </defs>
                         </svg>
-                        <span>Sign In with Email</span>
+                        <span>Sign In with Apple</span>
                       </button>
                     </>
                   ) : (
