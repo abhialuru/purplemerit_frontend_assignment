@@ -13,6 +13,7 @@ import { useState } from "react";
 import OtpInput from "./OtpInput";
 import ProfilePhotoUpload from "./ProfilePhotoUpload";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 
 interface AuthModalPropTypes {
   onAuth: () => void;
@@ -220,12 +221,23 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                         </button>
                       </div>
                       <form
-                        action={() => setShowPassword((prev) => !prev)}
+                        action={() => {
+                          posthog.capture("auth_email_continue_clicked", {
+                            auth_method: "email",
+                          });
+
+                          setShowPassword(true);
+                        }}
                         className="flex flex-col justify-center items-center gap-6 w-full"
                       >
                         <input
                           type="email"
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            posthog.capture("auth_email_input", {
+                              auth_method: "email",
+                            });
+                          }}
                           value={email}
                           className="border border-[#E2E0E6] p-2 rounded-sm w-full outline-none focus:outline-none"
                           placeholder="you@domain.com"
@@ -381,7 +393,13 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                         </button>
                       </div>
                       <form
-                        action={() => setShowOtp((prev) => !prev)}
+                        action={() => {
+                          posthog.capture("auth_otp_requested", {
+                            auth_method: "mobile",
+                          });
+
+                          setShowOtp(true);
+                        }}
                         className="flex flex-col justify-center items-center gap-6 w-full"
                       >
                         <input
