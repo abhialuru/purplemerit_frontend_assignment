@@ -222,7 +222,8 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                       </div>
                       <form
                         action={() => {
-                          posthog.capture("auth_email_continue_clicked", {
+                          posthog.capture("email_submitted", {
+                            email: email,
                             auth_method: "email",
                           });
 
@@ -394,7 +395,8 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                       </div>
                       <form
                         action={() => {
-                          posthog.capture("auth_otp_requested", {
+                          posthog.capture("phone_number_submitted", {
+                            phone_number: mobile,
                             auth_method: "mobile",
                           });
 
