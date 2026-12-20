@@ -229,21 +229,13 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                             auth_method: "email",
                           });
 
-                          console.log("PostHog event sent:", email);
-
                           setShowPassword(true);
                         }}
                         className="flex flex-col justify-center items-center gap-6 w-full"
                       >
                         <input
                           type="email"
-                          onChange={(e) => {
-                            setEmail(e.target.value);
-                            posthog.capture("auth_email_input", {
-                              email: email.trim(),
-                              auth_method: "email",
-                            });
-                          }}
+                          onChange={(e) => setEmail(e.target.value)}
                           value={email}
                           className="border border-[#E2E0E6] p-2 rounded-sm w-full outline-none focus:outline-none"
                           placeholder="you@domain.com"
