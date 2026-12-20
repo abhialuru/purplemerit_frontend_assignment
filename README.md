@@ -28,6 +28,10 @@ A frontend-focused web application developed as part of the Full Stack Developer
 
 ![Availability Page](./screenshots/availability.png)
 
+### 5. Upcoming Calls Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard)
+
+![Upcoming Calls page](./screenshots/upcoming-calls.png)
+
 ---
 
 ## 🛠️ Technologies Used

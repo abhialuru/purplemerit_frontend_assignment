@@ -17,6 +17,7 @@ import { fromKey } from "@/lib/data-utils";
 import { formatTime, timeOptions, toMinutes } from "@/lib/time-utils";
 import type { BookedCall, UnavailableRange } from "@/lib/types";
 import CopyHoursPopover from "./CopyHoursPopover";
+import BookingStatusContent from "./BookingStatusContent";
 
 // TODO: replace with data from your API
 const getInitialBookedCalls = (): BookedCall[] => [
@@ -251,18 +252,340 @@ function BookingsTab() {
     }, 3000);
   };
 
+  const [bookingStatus, setBookingStatus] = useState(false);
+
   return (
     <>
-      {showAvailability ? (
+      {bookingStatus ? (
+        <section className="w-[80%] h-screen p-10 flex flex-col gap-5 overflow-scroll relative">
+          <button
+            onClick={() => setBookingStatus(false)}
+            className="flex gap-2 items-center cursor-pointer"
+          >
+            <ArrowLeft className="size-3.5" />
+            <p className="text-sm text-[#5F5F69]">Go back </p>
+          </button>
+          <div className="w-full flex justify-between items-center">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-[24px] font-semibold">Bookings</h2>
+              <p className="text-sm text-[#5F5F69]">
+                Manage 1:1 call requests from fans and brands, and your upcoming
+                calls.
+              </p>
+            </div>
+
+            <div
+              className="absolute top-full border border-[#E2E0E6] left-1/2 -translate-x-1/2 mt-2 w-64 
+                  bg-white text-[#18171d] text-xs text-center p-3 rounded-lg 
+                  shadow-lg opacity-0 invisible group-hover:opacity-100 
+                  group-hover:visible transition-all duration-200 z-50"
+            >
+              Please click here to see upcoming calls and call requests
+            </div>
+
+            <button
+              onClick={() => setBookingStatus(false)}
+              className="text-[13px] font-semibold cursor-pointer flex gap-2 justify-center items-center border border-[#E2E0E6] p-2 px-4 rounded-lg"
+            >
+              <CalendarDays className="size-3.5 stroke-2" />
+              <span>Manage Availability and pricing</span>
+            </button>
+          </div>
+          <div className="flex w-full items-center gap-6">
+            <div className="p-2.5 border border-[#E2E0E6] w-[250px] rounded-sm">
+              <div className="flex flex-col p-1.5 rounded-sm w-full bg-[#F5F5F5]">
+                <div className="flex items-center gap-2">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.375 7.5C9.375 8.53553 8.53553 9.375 7.5 9.375C6.46447 9.375 5.625 8.53553 5.625 7.5C5.625 6.46447 6.46447 5.625 7.5 5.625C8.53553 5.625 9.375 6.46447 9.375 7.5Z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M10.6445 4.6875C11.3371 5.46062 11.72 6.46206 11.72 7.5C11.72 8.53794 11.3371 9.53938 10.6445 10.3125"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M4.35527 10.3125C3.66273 9.53938 3.27979 8.53794 3.27979 7.5C3.27979 6.46206 3.66273 5.46062 4.35527 4.6875"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M12.1875 2.90723C13.3909 4.13297 14.0651 5.78207 14.0651 7.4998C14.0651 9.21754 13.3909 10.8666 12.1875 12.0924"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M2.81266 12.0924C1.60927 10.8666 0.935059 9.21754 0.935059 7.4998C0.935059 5.78207 1.60927 4.13297 2.81266 2.90723"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                  </svg>
+                  <span className="text-[#757575]">Total live streams</span>
+                </div>
+                <p className="text-lg font-semibold ml-6">1,000</p>
+              </div>
+              <p className="flex gap-1 items-center mt-5">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 17 17"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.4062 3.71875L9.03125 10.0938L6.375 7.4375L1.59375 12.2188"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                  <path
+                    d="M15.4062 7.96875V3.71875H11.1562"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                </svg>
+                <span className="text-[#339933]">+12</span>
+                <span className="text-[#929292]">from last week</span>
+              </p>
+            </div>
+            <div className="p-2.5 border border-[#E2E0E6] w-[250px] rounded-sm">
+              <div className="flex flex-col p-1.5 rounded-sm w-full bg-[#F5F5F5]">
+                <div className="flex items-center gap-2">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.375 7.5C9.375 8.53553 8.53553 9.375 7.5 9.375C6.46447 9.375 5.625 8.53553 5.625 7.5C5.625 6.46447 6.46447 5.625 7.5 5.625C8.53553 5.625 9.375 6.46447 9.375 7.5Z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M10.6445 4.6875C11.3371 5.46062 11.72 6.46206 11.72 7.5C11.72 8.53794 11.3371 9.53938 10.6445 10.3125"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M4.35527 10.3125C3.66273 9.53938 3.27979 8.53794 3.27979 7.5C3.27979 6.46206 3.66273 5.46062 4.35527 4.6875"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M12.1875 2.90723C13.3909 4.13297 14.0651 5.78207 14.0651 7.4998C14.0651 9.21754 13.3909 10.8666 12.1875 12.0924"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M2.81266 12.0924C1.60927 10.8666 0.935059 9.21754 0.935059 7.4998C0.935059 5.78207 1.60927 4.13297 2.81266 2.90723"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                  </svg>
+                  <span className="text-[#757575]">Total audio calls</span>
+                </div>
+                <p className="text-lg font-semibold ml-6">1,000</p>
+              </div>
+              <p className="flex gap-1 items-center mt-5">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 17 17"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.4062 3.71875L9.03125 10.0938L6.375 7.4375L1.59375 12.2188"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                  <path
+                    d="M15.4062 7.96875V3.71875H11.1562"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                </svg>
+                <span className="text-[#339933]">+12</span>
+                <span className="text-[#929292]">from last week</span>
+              </p>
+            </div>
+            <div className="p-2.5 border border-[#E2E0E6] w-[250px] rounded-sm">
+              <div className="flex flex-col p-1.5 rounded-sm w-full bg-[#F5F5F5]">
+                <div className="flex items-center gap-2">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.375 7.5C9.375 8.53553 8.53553 9.375 7.5 9.375C6.46447 9.375 5.625 8.53553 5.625 7.5C5.625 6.46447 6.46447 5.625 7.5 5.625C8.53553 5.625 9.375 6.46447 9.375 7.5Z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M10.6445 4.6875C11.3371 5.46062 11.72 6.46206 11.72 7.5C11.72 8.53794 11.3371 9.53938 10.6445 10.3125"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M4.35527 10.3125C3.66273 9.53938 3.27979 8.53794 3.27979 7.5C3.27979 6.46206 3.66273 5.46062 4.35527 4.6875"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M12.1875 2.90723C13.3909 4.13297 14.0651 5.78207 14.0651 7.4998C14.0651 9.21754 13.3909 10.8666 12.1875 12.0924"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M2.81266 12.0924C1.60927 10.8666 0.935059 9.21754 0.935059 7.4998C0.935059 5.78207 1.60927 4.13297 2.81266 2.90723"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                  </svg>
+                  <span className="text-[#757575]">Total audio calls</span>
+                </div>
+                <p className="text-lg font-semibold ml-6">1,000</p>
+              </div>
+              <p className="flex gap-1 items-center mt-5">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 17 17"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.4062 3.71875L9.03125 10.0938L6.375 7.4375L1.59375 12.2188"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                  <path
+                    d="M15.4062 7.96875V3.71875H11.1562"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                </svg>
+                <span className="text-[#339933]">+12</span>
+                <span className="text-[#929292]">from last week</span>
+              </p>
+            </div>
+            <div className="p-2.5 border border-[#E2E0E6] w-[250px] rounded-sm">
+              <div className="flex flex-col p-1.5 rounded-sm w-full bg-[#F5F5F5]">
+                <div className="flex items-center gap-2">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.375 7.5C9.375 8.53553 8.53553 9.375 7.5 9.375C6.46447 9.375 5.625 8.53553 5.625 7.5C5.625 6.46447 6.46447 5.625 7.5 5.625C8.53553 5.625 9.375 6.46447 9.375 7.5Z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M10.6445 4.6875C11.3371 5.46062 11.72 6.46206 11.72 7.5C11.72 8.53794 11.3371 9.53938 10.6445 10.3125"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M4.35527 10.3125C3.66273 9.53938 3.27979 8.53794 3.27979 7.5C3.27979 6.46206 3.66273 5.46062 4.35527 4.6875"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M12.1875 2.90723C13.3909 4.13297 14.0651 5.78207 14.0651 7.4998C14.0651 9.21754 13.3909 10.8666 12.1875 12.0924"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                    <path
+                      d="M2.81266 12.0924C1.60927 10.8666 0.935059 9.21754 0.935059 7.4998C0.935059 5.78207 1.60927 4.13297 2.81266 2.90723"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="#613584"
+                    />
+                  </svg>
+                  <span className="text-[#757575]">Total Bookings</span>
+                </div>
+                <p className="text-lg font-semibold ml-6">1,000</p>
+              </div>
+              <p className="flex gap-1 items-center mt-5">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 17 17"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.4062 3.71875L9.03125 10.0938L6.375 7.4375L1.59375 12.2188"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                  <path
+                    d="M15.4062 7.96875V3.71875H11.1562"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#339933"
+                  />
+                </svg>
+                <span className="text-[#339933]">+12</span>
+                <span className="text-[#929292]">from last week</span>
+              </p>
+            </div>
+          </div>
+          <BookingStatusContent />
+        </section>
+      ) : showAvailability ? (
         <section className="w-[80%] h-screen p-10 flex flex-col gap-5 overflow-scroll relative">
           {showToast && (
-            <div className="bg-[#2E9260] p-3 px-4 rounded-xl absolute top-6 right-6 flex gap-3 justify-center items-center toast-animation">
+            <div className="bg-[#2E9260] p-3 px-4 rounded-xl fixed bottom-6 right-1/2 translate-x-1/2 h-fit w-fit flex gap-3 justify-center items-center toast-animation">
               <Check className="size-4 stroke-1 text-white" />
               <p className="text-[13px] text-white">
                 Availability saved · Your booked calls stay as they are
               </p>
             </div>
           )}
+
           <button
             onClick={() => setShowAvailability(false)}
             className="flex gap-2 items-center cursor-pointer"
@@ -278,6 +601,23 @@ function BookingsTab() {
               </p>
             </div>
             <div className="flex gap-3 items-center">
+              <div className="relative inline-block group">
+                <button
+                  onClick={() => setBookingStatus(true)}
+                  className="text-[13px] font-medium flex gap-2 justify-center items-center bg-[#18171d] text-white p-2 px-4 rounded-lg cursor-pointer"
+                >
+                  Booking Status
+                </button>
+
+                <div
+                  className="absolute top-full border border-[#E2E0E6] left-1/2 -translate-x-1/2 mt-2 w-64 
+                  bg-white text-[#18171d] text-xs text-center p-3 rounded-lg 
+                  shadow-lg opacity-0 invisible group-hover:opacity-100 
+                  group-hover:visible transition-all duration-200 z-50"
+                >
+                  Please click here to see upcoming calls and call requests
+                </div>
+              </div>
               <button className="text-[13px] font-medium flex gap-2 justify-center items-center border border-[#E2E0E6] p-2 px-4 rounded-lg">
                 <Globe className="size-3.5 stroke-1" />
                 <span>Asia/Kolkata (IST)</span>
