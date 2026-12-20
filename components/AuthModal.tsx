@@ -221,11 +221,15 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                         </button>
                       </div>
                       <form
-                        action={() => {
+                        onSubmit={(e) => {
+                          e.preventDefault();
+
                           posthog.capture("email_submitted", {
-                            email: email,
+                            email: email.trim(),
                             auth_method: "email",
                           });
+
+                          console.log("PostHog event sent:", email);
 
                           setShowPassword(true);
                         }}
@@ -236,6 +240,7 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                           onChange={(e) => {
                             setEmail(e.target.value);
                             posthog.capture("auth_email_input", {
+                              email: email.trim(),
                               auth_method: "email",
                             });
                           }}
@@ -394,11 +399,15 @@ function AuthModal({ onAuth }: AuthModalPropTypes) {
                         </button>
                       </div>
                       <form
-                        action={() => {
+                        onSubmit={(e) => {
+                          e.preventDefault();
+
                           posthog.capture("phone_number_submitted", {
                             phone_number: mobile,
                             auth_method: "mobile",
                           });
+
+                          console.log("PostHog event sent:", mobile);
 
                           setShowOtp(true);
                         }}
