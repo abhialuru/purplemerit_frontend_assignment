@@ -1,13 +1,15 @@
 "use client";
 import {
+  ArrowUpRight,
+  Link as LinkIcon,
   ChevronRight,
   Image as ImageIcon,
-  Link,
   PanelTop,
   Pin,
   Send,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface UserWebsiteProps {
@@ -23,6 +25,13 @@ function UserWebsite({ username }: UserWebsiteProps) {
 
   return (
     <section className="w-full text-[#353241] flex flex-col gap-6  p-6">
+      <Link
+        className="text-sm flex items-center gap-2 fixed top-5 right-5 hover:text-blue-500 hover:underline"
+        href="/dashboard"
+      >
+        <span>Go to Dashboard</span>
+        <ArrowUpRight className="size-4" />
+      </Link>
       <div className="flex flex-col gap-1 justify-center items-center">
         <h1 className="text-[30px] font-bold text-[#18171D]">
           Here's your website!
@@ -298,7 +307,7 @@ function UserWebsite({ username }: UserWebsiteProps) {
               </p>
             </div>
             <div className="flex gap-2 items-center">
-              <Link className="size-4.5 stroke-1" />
+              <LinkIcon className="size-4.5 stroke-1" />
               <p className="text-[#5F5F69] text-sm">
                 Replace every other bio link with this one
               </p>
