@@ -1,6 +1,7 @@
 "use client";
 import {
   CalendarDays,
+  Check,
   ChevronRight,
   Clock,
   MoreHorizontal,
@@ -8,25 +9,19 @@ import {
   Sparkles,
   Video,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import DeclineRequestModal from "./DeclineRequestModal";
+import RequestDetailsPanel from "./RequestDetailsPanel";
+import {
+  BookingRequest,
+  CallType,
+  DeclinePayload,
+  formatPrice,
+} from "@/lib/booking-types";
 
 /* ------------------------------------------------------------------ */
 /* Types + mock data (static on purpose, replace with your API data)   */
 /* ------------------------------------------------------------------ */
-
-type CallType = "Video" | "Voice";
-
-type BookingRequest = {
-  id: string;
-  name: string;
-  handle: string;
-  note: string;
-  type: CallType;
-  duration: number; // minutes
-  price: number; // INR
-  when: string;
-  respondIn: string;
-};
 
 type UpcomingCall = {
   id: string;
@@ -45,22 +40,37 @@ const initialRequests: BookingRequest[] = [
     id: "req-1",
     name: "Priya Sharma",
     handle: "@priya.wellness",
+    fanSince: "Aug 2026",
     note: "First-time booking",
+    preview: "Excited to chat about my wellness routine — first time booking!",
+    message:
+      "Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.",
     type: "Video",
     duration: 30,
     price: 1500,
-    when: "Thu, Oct 8 · 4:00 – 4:30 PM",
+    day: "Thu, Oct 8",
+    startTime: "4:00",
+    endTime: "4:30 PM",
+    startLabel: "4:00 PM",
+    otherRequests: 1,
     respondIn: "22h",
   },
   {
     id: "req-2",
     name: "Rohan Mehta",
     handle: "@rohan.lifts",
+    fanSince: "Mar 2026",
     note: "Booked 2 calls before",
+    preview: "Quick fitness Q&A, following up on your last reel.",
+    message: "Quick fitness Q&A, following up on your last reel.",
     type: "Voice",
     duration: 15,
     price: 800,
-    when: "Fri, Oct 9 · 11:00 – 11:15 AM",
+    day: "Fri, Oct 9",
+    startTime: "11:00",
+    endTime: "11:15 AM",
+    startLabel: "11:00 AM",
+    otherRequests: 0,
     respondIn: "40h",
   },
 ];
@@ -98,8 +108,6 @@ const upcomingCalls: UpcomingCall[] = [
     dateNumber: 10,
   },
 ];
-
-const formatPrice = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
@@ -152,13 +160,21 @@ function RequestCard({
   request,
   onDecline,
   onAccept,
+  onViewDetails,
+  selected,
 }: {
   request: BookingRequest;
   onDecline: () => void;
   onAccept: () => void;
+  onViewDetails: () => void;
+  selected: boolean;
 }) {
   return (
-    <div className="border border-[#E2E0E6] rounded-xl bg-white">
+    <div
+      className={`border rounded-xl bg-white ${
+        selected ? "border-[#18171D]" : "border-[#E2E0E6]"
+      }`}
+    >
       <div className="p-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 min-w-0">
@@ -191,13 +207,25 @@ function RequestCard({
 
         <p className="flex items-center gap-2 text-xs text-[#5F5F69]">
           <CalendarDays className="size-3.5 stroke-[1.5]" />
-          {request.when}
+          {request.day} · {request.startTime} – {request.endTime}
         </p>
+
+        {request.otherRequests > 0 && (
+          <p className="flex items-center gap-2 text-[11px] text-[#5F5F69]">
+            <Clock className="size-3 stroke-[1.5]" />
+            {request.otherRequests} other request
+            {request.otherRequests > 1 ? "s" : ""} for this time · the first one
+            you accept gets the slot
+          </p>
+        )}
+
+        <p className="text-xs text-[#5F5F69]">“{request.preview}”</p>
       </div>
 
       <div className="border-t border-[#E2E0E6] px-4 py-3 flex items-center justify-between">
         <button
           type="button"
+          onClick={onViewDetails}
           className="flex items-center gap-1 text-xs font-medium text-[#18171D] cursor-pointer"
         >
           View details
@@ -378,9 +406,43 @@ function AiAgentCard() {
 export default function BookingStatusContent() {
   const [requests, setRequests] = useState<BookingRequest[]>(initialRequests);
 
-  // TODO: call your API here, then remove the request from the list
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [declineId, setDeclineId] = useState<string | null>(null);
+
+  const [toast, setToast] = useState<{ id: string; text: string } | null>(null);
+
+  // Hide the toast after 3s; a newer toast restarts the timer
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const detailsRequest = requests.find((r) => r.id === detailsId) ?? null;
+  const declineRequest = requests.find((r) => r.id === declineId) ?? null;
+
   const removeRequest = (id: string) => {
     setRequests((prev) => prev.filter((request) => request.id !== id));
+    setDetailsId(null);
+    setDeclineId(null);
+  };
+
+  const acceptRequest = (id: string) => {
+    // TODO: call your accept API here
+    removeRequest(id);
+  };
+
+  const confirmDecline = (payload: DeclinePayload) => {
+    // TODO: send payload (reason, message, sendBookingLink) to your API
+    const request = requests.find((r) => r.id === payload.requestId);
+    removeRequest(payload.requestId);
+
+    if (request) {
+      setToast({
+        id: request.id,
+        text: `Request Declined · ${request.name.split(" ")[0]} is refunded ${formatPrice(request.price)}`,
+      });
+    }
   };
 
   const nextCall = upcomingCalls[0];
@@ -416,8 +478,10 @@ export default function BookingStatusContent() {
               <RequestCard
                 key={request.id}
                 request={request}
-                onDecline={() => removeRequest(request.id)}
-                onAccept={() => removeRequest(request.id)}
+                selected={detailsId === request.id}
+                onViewDetails={() => setDetailsId(request.id)}
+                onDecline={() => setDeclineId(request.id)}
+                onAccept={() => acceptRequest(request.id)}
               />
             ))
           )}
@@ -440,6 +504,34 @@ export default function BookingStatusContent() {
         <NextCallCard call={nextCall} />
         <AiAgentCard />
       </aside>
+
+      <RequestDetailsPanel
+        request={detailsRequest}
+        onClose={() => setDetailsId(null)}
+        onAccept={(request) => acceptRequest(request.id)}
+        onDecline={(request) => setDeclineId(request.id)}
+      />
+
+      {/* TOAST */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          className="bg-[#2E9260] p-3 px-4 rounded-xl fixed z-50 bottom-6 right-1/2 translate-x-1/2 h-fit w-fit max-w-[calc(100%-2rem)] flex gap-3 justify-center items-center toast-animation"
+        >
+          <Check className="size-4 stroke-1 text-white" />
+          <p className="text-[13px] text-white">{toast.text}</p>
+        </div>
+      )}
+
+      {declineRequest && (
+        <DeclineRequestModal
+          key={declineRequest.id}
+          request={declineRequest}
+          onClose={() => setDeclineId(null)}
+          onConfirm={confirmDecline}
+        />
+      )}
     </div>
   );
 }

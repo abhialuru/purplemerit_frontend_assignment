@@ -24,13 +24,17 @@ A frontend-focused web application developed as part of the Full Stack Developer
 
 ![Bookings Page](./screenshots/bookings.png)
 
-### 4. Availability Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard)
+### 4. Availability Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard) | Click Set hours and prices /Setup Bookings CTA Button to reach Availability Page
 
 ![Availability Page](./screenshots/availability.png)
 
-### 5. Upcoming Calls Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard)
+### 5. Upcoming Calls Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard) | Click Set hours and prices /Setup Bookings CTA Button --> Booking Status Button (In Availability Page) to reach Upcoming calls page
 
 ![Upcoming Calls page](./screenshots/upcoming-calls.png)
+
+### 6. Request Decline Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard) | Click Set hours and prices /Setup Bookings CTA Button --> Booking Status Button (In Availability Page) --> View Details or Decline Button to see Request Decline Modal
+
+![Request Side Panel & Decline Modal](./screenshots/upcoming-calls.png)
 
 ---
 
