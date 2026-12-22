@@ -34,7 +34,7 @@ A frontend-focused web application developed as part of the Full Stack Developer
 
 ### 6. Request Decline Page - [View Live Page ↗](https://creatorsapp-purplemerit.vercel.app/dashboard) | Click Set hours and prices /Setup Bookings CTA Button --> Booking Status Button (In Availability Page) --> View Details or Decline Button to see Request Decline Modal
 
-![Request Side Panel & Decline Modal](./screenshots/upcoming-calls.png)
+![Request Side Panel & Decline Modal](./screenshots/request-decline.png)
 
 ---
 
